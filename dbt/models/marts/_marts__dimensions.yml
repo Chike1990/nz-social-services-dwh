@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: dim_region
+    description: One row per distinct region.
+    columns:
+      - name: region_key
+        tests: [unique, not_null]
+      - name: region
+        tests: [unique, not_null]
+
+  - name: dim_benefit_type
+    description: One row per distinct benefit type.
+    columns:
+      - name: benefit_type_key
+        tests: [unique, not_null]
+      - name: benefit_type
+        tests: [unique, not_null]
+
+  - name: dim_date
+    description: Date spine, one row per calendar day from 2025-01-01 to 2027-12-31.
+    columns:
+      - name: date_key
+        tests: [unique, not_null]
+      - name: date_day
+        tests: [unique, not_null]
