@@ -57,7 +57,7 @@ select
     fp.first_payment_date,
     case
         when fp.first_payment_date is not null
-        then date_diff('day', gr.approved_date, fp.first_payment_date)
+        then {{ dbt.datediff('gr.approved_date', 'fp.first_payment_date', 'day') }}
     end as days_to_first_payment,
     fp.first_payment_date is null as is_unpaid
 from grants_with_region gr
