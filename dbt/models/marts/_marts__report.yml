@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: rpt_time_to_first_payment
+    description: >
+      The metric contract's answer: volume, median days to first payment,
+      and unpaid grant count, at three grouping levels (overall, by
+      benefit_type, by region_at_approval). median_days_to_first_payment
+      is computed only over paid grants — unpaid_grants is a separate
+      column, never folded into the median.
+    columns:
+      - name: grouping_level
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['overall', 'benefit_type', 'region_at_approval']
+      - name: group_value
+        tests: [not_null]
+      - name: paid_grants
+        tests: [not_null]
+      - name: unpaid_grants
+        tests: [not_null]

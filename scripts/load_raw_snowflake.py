@@ -26,7 +26,13 @@ ROOT = Path(__file__).resolve().parent.parent
 # datetime64 columns is known to be unreliable (it can land as a raw
 # number instead of DATE/TIMESTAMP) — explicit DDL avoids that entirely.
 TABLE_DDL = {
-    "CLIENTS": "(client_id NUMBER, full_name VARCHAR, region VARCHAR, source_updated_at TIMESTAMP_NTZ)",
+    # source_updated_at is DATE, not TIMESTAMP_NTZ: this data has no
+    # sub-day precision, and write_pandas's serialization of native
+    # datetime.datetime objects proved unreliable (see the dated bug
+    # writeup in docs/BUILD_AND_LEARN.md) in a way datetime.date objects
+    # are not. Matches what DuckDB's read_csv_auto infers for the same
+    # CSV, too.
+    "CLIENTS": "(client_id NUMBER, full_name VARCHAR, region VARCHAR, source_updated_at DATE)",
     "GRANTS": "(grant_id NUMBER, client_id NUMBER, benefit_type VARCHAR, approved_date DATE)",
     "PAYMENTS": "(payment_id NUMBER, grant_id NUMBER, amount_cents NUMBER, payment_date DATE)",
     "CASE_CONTACTS": "(contact_id NUMBER, client_id NUMBER, contact_date DATE, contact_type VARCHAR, channel VARCHAR)",
@@ -77,6 +83,12 @@ def main() -> None:
 
     clients_csv = source_dir / f"clients_{args.clients_version}.csv"
     clients_df = pd.read_csv(clients_csv, parse_dates=["source_updated_at"])
+    # Same write_pandas datetime64 serialization bug as the other date
+    # columns below. .dt.to_pydatetime() (native datetime.datetime
+    # objects) was tried first and still produced garbage (year ~56
+    # million) — only .dt.date (datetime.date objects, matching Arrow's
+    # date32 type) has proven reliable here.
+    clients_df["source_updated_at"] = clients_df["source_updated_at"].dt.date
     load_table(con, clients_df, "CLIENTS")
 
     for file_stem, (table_name, date_cols) in STATIC_TABLES.items():
