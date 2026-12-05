@@ -42,11 +42,13 @@ def generate_clients(fake: Faker, n_clients: int, mover_fraction: float):
         )
         if random.random() < mover_fraction:
             new_region = random.choice([r for r in REGIONS if r != region])
+            new_updated_at = V2_AS_OF  # source only stamps a new timestamp on an actual change
         else:
             new_region = region
+            new_updated_at = V1_AS_OF
         v2_rows.append(
             {"client_id": client_id, "full_name": full_name, "region": new_region,
-             "source_updated_at": V2_AS_OF}
+             "source_updated_at": new_updated_at}
         )
     return pd.DataFrame(v1_rows), pd.DataFrame(v2_rows)
 
