@@ -30,15 +30,17 @@ def main() -> None:
     assert len(counts) == 10, f"expected 10 distinct clients, got {len(counts)}"
 
     # Join each grant to the dim_client version that was valid on its
-    # approved_date — this is the exact logic fct_benefit_grants will use
-    # in Milestone 4, checked here in isolation first.
+    # approved_date — this is the same join fct_benefit_grants uses
+    # (Milestone 4). A client's earliest known version has valid_from =
+    # null, meaning "valid since before our history began" (see
+    # dim_client.sql) — treated as unbounded here too.
     region_at_approval = con.execute(
         """
         select g.grant_id, g.client_id, g.approved_date, c.region as region_at_approval
         from main.stg_grants g
         join main.dim_client c
           on g.client_id = c.client_id
-         and g.approved_date >= c.valid_from
+         and (c.valid_from is null or g.approved_date >= c.valid_from)
          and (c.valid_to is null or g.approved_date < c.valid_to)
         order by g.grant_id
         """
