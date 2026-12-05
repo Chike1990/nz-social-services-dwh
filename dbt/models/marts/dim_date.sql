@@ -1,21 +1,49 @@
--- A plain DuckDB date spine (generate_series) rather than dbt_utils.date_spine.
--- dbt_utils.date_spine translates to each warehouse's own date arithmetic,
--- which is extra indirection for something this simple. When this project
--- moves to Snowflake, this model can either stay as-is with Snowflake's own
--- GENERATE_SERIES-equivalent, or switch to dbt_utils.date_spine — both are
--- one-line changes, not a redesign.
-with days as (
-    select unnest(generate_series(date '2025-01-01', date '2027-12-31', interval 1 day)) as date_day
+-- dbt_utils.date_spine (not a native generate_series) so this model runs
+-- unchanged on both DuckDB and Snowflake. day_name/month_name are built
+-- from a plain CASE lookup rather than strftime()/to_char(), since those
+-- format strings aren't portable across warehouses either.
+with spined as (
+    {{ dbt_utils.date_spine(
+        datepart="day",
+        start_date="cast('2025-01-01' as date)",
+        end_date="cast('2027-12-31' as date)"
+    ) }}
 )
 
 select
-    cast(strftime(date_day, '%Y%m%d') as integer) as date_key,
+    cast(
+        extract(year from date_day) * 10000
+        + extract(month from date_day) * 100
+        + extract(day from date_day)
+        as integer
+    ) as date_key,
     date_day,
     extract(year from date_day) as year,
     extract(month from date_day) as month,
     extract(day from date_day) as day,
     extract(quarter from date_day) as quarter,
     extract(dow from date_day) as day_of_week,
-    strftime(date_day, '%A') as day_name,
-    strftime(date_day, '%B') as month_name
-from days
+    case extract(dow from date_day)
+        when 0 then 'Sunday'
+        when 1 then 'Monday'
+        when 2 then 'Tuesday'
+        when 3 then 'Wednesday'
+        when 4 then 'Thursday'
+        when 5 then 'Friday'
+        when 6 then 'Saturday'
+    end as day_name,
+    case extract(month from date_day)
+        when 1 then 'January'
+        when 2 then 'February'
+        when 3 then 'March'
+        when 4 then 'April'
+        when 5 then 'May'
+        when 6 then 'June'
+        when 7 then 'July'
+        when 8 then 'August'
+        when 9 then 'September'
+        when 10 then 'October'
+        when 11 then 'November'
+        when 12 then 'December'
+    end as month_name
+from spined
