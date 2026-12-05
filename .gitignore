@@ -12,3 +12,7 @@ profiles.yml
 
 # Personal build log — not part of the public portfolio
 docs/BUILD_AND_LEARN.md
+
+# Generated/derived data — reproducible from generate_data.py + a fixed seed
+data_generator/output/
+warehouse/
