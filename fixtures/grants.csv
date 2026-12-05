@@ -1,0 +1,11 @@
+grant_id,client_id,benefit_type,approved_date
+1,1,JobSeeker,2026-01-05
+2,2,JobSeeker,2026-01-07
+3,3,SoleParent,2026-02-10
+4,4,JobSeeker,2026-01-15
+5,5,SoleParent,2026-01-20
+6,6,JobSeeker,2026-02-01
+7,7,SoleParent,2026-02-05
+8,8,JobSeeker,2026-01-25
+9,9,JobSeeker,2026-02-12
+10,10,SoleParent,2026-01-30
