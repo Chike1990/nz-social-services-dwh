@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: dim_client
+    description: >
+      SCD Type 2 client history. One row per (client_id, valid_from) version.
+      Built on top of snapshots/clients_snapshot.sql, which detects changes
+      by comparing the source's updated_at timestamp across loads, not by
+      wall-clock run time — so valid_from/valid_to reflect when the change
+      happened in the business data, not when this pipeline happened to run.
+    columns:
+      - name: client_key
+        tests: [unique, not_null]
+      - name: client_id
+        tests: [not_null]
+      - name: region
+        tests: [not_null]
+      - name: is_current
+        tests: [not_null]
