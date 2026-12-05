@@ -7,7 +7,7 @@ contract:
 | File | Role |
 |---|---|
 | `clients_v1.csv` | Source system state as of 2026-01-01 (before any move) |
-| `clients_v2.csv` | Source system state as of 2026-03-01 — client 3 (Carol) has moved from Canterbury to Auckland |
+| `clients_v2.csv` | Source system state after client 3 (Carol) moved from Canterbury to Auckland. Only her `source_updated_at` advances to 2026-03-01 — everyone else keeps their `v1` timestamp, unchanged, since nothing about them changed |
 | `grants.csv` | One row per grant: who, what benefit, when approved |
 | `payments_raw.csv` | Raw (unclean) payment extract — 11 rows for 10 distinct payments |
 
