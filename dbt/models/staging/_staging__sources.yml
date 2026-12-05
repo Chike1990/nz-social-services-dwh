@@ -1,0 +1,29 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: clients
+        description: >
+          Current state of the client table as last extracted from the
+          legacy source. Mutated in place between extracts — history is
+          captured separately by dbt/snapshots/clients_snapshot.sql.
+        columns:
+          - name: client_id
+            tests: [unique, not_null]
+
+      - name: grants
+        description: One row per benefit grant as extracted from the source.
+        columns:
+          - name: grant_id
+            tests: [unique, not_null]
+
+      - name: payments
+        description: >
+          Raw payment extract. May contain exact-duplicate rows (same
+          payment_id loaded twice) — deduplication happens in stg_payments,
+          not here.
+
+      - name: case_contacts
+        description: Raw case-contact log extract.

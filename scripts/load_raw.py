@@ -4,12 +4,20 @@ Snowflake's COPY INTO step while there's no Snowflake trial connected yet.
 
 Two datasets are supported, loaded into two separate DuckDB files so the
 same dbt models can be pointed at either one:
-  --dataset fixture  -> fixtures/*.csv            (10 clients, hand-verified)
-  --dataset dev       -> data_generator/output/*.csv (synthetic, larger scale)
+  --dataset fixture  -> fixtures/*.csv               (10 clients, hand-verified)
+  --dataset dev      -> data_generator/output/*.csv   (synthetic, larger scale)
+
+raw.clients is loaded from --clients-version (v1 or v2), overwriting
+whatever was there before. This is deliberate: it simulates the legacy
+source table being mutated in place. Running the loader once with v1, then
+again with v2, against the SAME duckdb file, gives dbt's snapshot mechanism
+something real to detect a change against (see dbt/snapshots/). Loading
+both versions into permanently separate tables would hide that problem
+instead of solving it.
 
 Run:
-  python scripts/load_raw.py --dataset fixture
-  python scripts/load_raw.py --dataset dev
+  python scripts/load_raw.py --dataset fixture --clients-version v1
+  python scripts/load_raw.py --dataset dev     --clients-version v1
 """
 import argparse
 from pathlib import Path
@@ -18,12 +26,13 @@ import duckdb
 
 ROOT = Path(__file__).resolve().parent.parent
 
-TABLES = ["clients_v1", "clients_v2", "grants", "payments_raw", "case_contacts"]
+STATIC_TABLES = ["grants", "payments_raw", "case_contacts"]
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset", choices=["fixture", "dev"], required=True)
+    parser.add_argument("--clients-version", choices=["v1", "v2"], default="v1")
     args = parser.parse_args()
 
     if args.dataset == "fixture":
@@ -39,7 +48,16 @@ def main():
     con.execute("CREATE SCHEMA IF NOT EXISTS raw")
 
     print(f"Loading '{args.dataset}' dataset from {source_dir} into {db_path}")
-    for table in TABLES:
+
+    clients_csv = source_dir / f"clients_{args.clients_version}.csv"
+    con.execute(
+        "CREATE OR REPLACE TABLE raw.clients AS "
+        f"SELECT * FROM read_csv_auto('{clients_csv.as_posix()}')"
+    )
+    row_count = con.execute("SELECT COUNT(*) FROM raw.clients").fetchone()[0]
+    print(f"  raw.clients        {row_count} rows  (source: clients_{args.clients_version}.csv)")
+
+    for table in STATIC_TABLES:
         csv_path = source_dir / f"{table}.csv"
         if not csv_path.exists():
             print(f"  raw.{table:<14} skipped (no {csv_path.name} in this dataset)")
