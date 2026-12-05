@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: fct_benefit_payments
+    description: One row per distinct payment (duplicates removed in staging).
+    columns:
+      - name: payment_id
+        tests: [unique, not_null]
+      - name: grant_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_grants')
+              field: grant_id
+      - name: amount_cents
+        tests: [not_null]
+
+  - name: fct_benefit_grants
+    description: >
+      One row per grant. days_to_first_payment is null for unpaid grants
+      (is_unpaid = true) — never 0, never dropped. region_at_approval is
+      the client's dim_client history row valid on approved_date.
+    columns:
+      - name: grant_id
+        tests: [unique, not_null]
+      - name: client_id
+        tests: [not_null]
+      - name: region_at_approval
+        tests:
+          - not_null  # a null here means a grant fell outside all of a client's dim_client versions
+      - name: is_unpaid
+        tests: [not_null]
