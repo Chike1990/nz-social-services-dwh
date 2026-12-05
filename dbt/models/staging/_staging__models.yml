@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: stg_clients
+    description: One row per client, current state only. History lives in dim_client.
+    columns:
+      - name: client_id
+        tests: [unique, not_null]
+      - name: region
+        tests:
+          - not_null
+
+  - name: stg_grants
+    description: One row per benefit grant.
+    columns:
+      - name: grant_id
+        tests: [unique, not_null]
+      - name: client_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_clients')
+              field: client_id
+      - name: approved_date
+        tests: [not_null]
+
+  - name: stg_payments
+    description: One row per distinct payment_id — raw duplicates removed.
+    columns:
+      - name: payment_id
+        tests: [unique, not_null]
+      - name: grant_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_grants')
+              field: grant_id
+      - name: amount_cents
+        tests:
+          - not_null
+
+  - name: stg_case_contacts
+    description: One row per case contact.
+    columns:
+      - name: contact_id
+        tests: [unique, not_null]
+      - name: client_id
+        tests:
+          - relationships:
+              to: ref('stg_clients')
+              field: client_id
