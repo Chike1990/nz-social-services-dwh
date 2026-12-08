@@ -1,7 +1,7 @@
 """
-Verify rpt_time_to_first_payment — the actual business deliverable —
-against the Milestone 0 hand-calculated numbers, read straight from the
-fixture warehouse.
+Verify rpt_time_to_first_payment — the business deliverable — against the
+hand-calculated numbers in docs/fixture_expected_results.md, read straight
+from the fixture warehouse.
 
 Run: python scripts/verify_report.py
 """
@@ -43,7 +43,7 @@ def main() -> None:
             f"{key}: expected (paid, unpaid, median)={expected_values}, got {actual[key]}"
         )
 
-    print("Report matches Milestone 0's hand calc exactly, at every grouping level.")
+    print("Report matches the hand-calculated fixture exactly, at every grouping level.")
     for key in sorted(actual):
         paid, unpaid, median = actual[key]
         print(f"  {key[0]:<20} {key[1]:<12} paid={paid:<3} unpaid={unpaid:<3} median={median}")

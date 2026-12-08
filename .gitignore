@@ -11,8 +11,9 @@ profiles.yml
 .env
 .DS_Store
 
-# Personal build log — not part of the public portfolio
+# Personal build log and interview prep — not part of the public portfolio
 docs/BUILD_AND_LEARN.md
+docs/INTERVIEW_PREP.md
 
 # Generated/derived data — reproducible from generate_data.py + a fixed seed
 data_generator/output/

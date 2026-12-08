@@ -12,9 +12,9 @@ contract:
 | `payments_raw.csv` | Raw (unclean) payment extract — 11 rows for 10 distinct payments |
 
 `clients_v1.csv` / `clients_v2.csv` stand in for two snapshots of the same
-mutable source table, taken two months apart. Milestone 3 runs `dbt snapshot`
-against each in turn to build real SCD Type 2 history, the same way the
-Airflow DAG would do it one day at a time in production.
+mutable source table, taken two months apart. `dbt snapshot` runs against
+each in turn to build real SCD Type 2 history, the same way a scheduled
+orchestration job would do it one extract at a time in production.
 
 ## The four cases planted in this fixture
 

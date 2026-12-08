@@ -1,6 +1,7 @@
 """
 The master integration check: confirm the dbt-built fact models reproduce
-the Milestone 0 hand-calculated numbers exactly, from the fixture warehouse.
+the hand-calculated numbers in docs/fixture_expected_results.md exactly,
+from the fixture warehouse.
 
 If this script passes, every rule in docs/metric_contract.md — dedup,
 tie-break, region-at-approval, unpaid handling — has been correctly
@@ -78,7 +79,7 @@ def main() -> None:
     payment_count = con.execute("select count(*) from main.fct_benefit_payments").fetchone()[0]
     assert payment_count == 10, f"expected 10 distinct payments, got {payment_count}"
 
-    print("All fact-model checks passed — dbt output matches Milestone 0's hand calc exactly.")
+    print("All fact-model checks passed — dbt output matches the hand-calculated fixture exactly.")
     print(f"  Grants (grain)        : {len(grants)} (1 unpaid: grant 5)")
     print(f"  Tie-break (grant 7)   : first_payment_id = {grant_7['first_payment_id']} (expected 1007)")
     print(f"  Carol's grant region  : {grant_3['region_at_approval']} (expected Canterbury)")

@@ -1,6 +1,6 @@
 """
-Load CSVs into Snowflake's RAW schema — the real version of what
-scripts/load_raw.py does against a local DuckDB file.
+Load CSVs into Snowflake's RAW schema. Same role as scripts/load_raw.py,
+targeting a real Snowflake warehouse instead of a local DuckDB file.
 
 Credentials come only from environment variables (the same ones
 dbt/profiles.yml's snowflake target reads): SNOWFLAKE_ACCOUNT,
@@ -28,10 +28,10 @@ ROOT = Path(__file__).resolve().parent.parent
 TABLE_DDL = {
     # source_updated_at is DATE, not TIMESTAMP_NTZ: this data has no
     # sub-day precision, and write_pandas's serialization of native
-    # datetime.datetime objects proved unreliable (see the dated bug
-    # writeup in docs/BUILD_AND_LEARN.md) in a way datetime.date objects
-    # are not. Matches what DuckDB's read_csv_auto infers for the same
-    # CSV, too.
+    # datetime.datetime objects proved unreliable here (it silently wrote
+    # a garbage far-future instant instead of raising an error), in a way
+    # datetime.date objects are not. Matches what DuckDB's read_csv_auto
+    # infers for the same CSV, too.
     "CLIENTS": "(client_id NUMBER, full_name VARCHAR, region VARCHAR, source_updated_at DATE)",
     "GRANTS": "(grant_id NUMBER, client_id NUMBER, benefit_type VARCHAR, approved_date DATE)",
     "PAYMENTS": "(payment_id NUMBER, grant_id NUMBER, amount_cents NUMBER, payment_date DATE)",

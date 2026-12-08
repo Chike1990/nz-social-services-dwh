@@ -1,6 +1,7 @@
 """
-Load CSVs into the RAW schema of a local DuckDB file, standing in for
-Snowflake's COPY INTO step while there's no Snowflake trial connected yet.
+Load CSVs into the RAW schema of a local DuckDB file. Mirrors Snowflake's
+COPY INTO step for fast, credential-free local development — see
+scripts/load_raw_snowflake.py for the Snowflake-targeting equivalent.
 
 Two datasets are supported, loaded into two separate DuckDB files so the
 same dbt models can be pointed at either one:
